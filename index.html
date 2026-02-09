@@ -2,18 +2,166 @@
 <html>
 <head>
   <title>My Link Saver</title>
-  <script src="script.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4e73df, #1cc88a);
+      color: white;
+      text-align: center;
+      padding: 20px;
+      transition: 0.3s;
+    }
+    .card {
+      background: white;
+      color: black;
+      padding: 20px;
+      border-radius: 12px;
+      max-width: 500px;
+      margin: auto;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    }
+    input {
+      width: 80%;
+      padding: 10px;
+      margin: 5px 0;
+    }
+    button {
+      padding: 10px 15px;
+      background: #4e73df;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover { background: #2e59d9; }
+    li { margin: 8px 0; word-break: break-all; }
+    .dark {
+      background: #111 !important;
+      color: white !important;
+    }
+    .dark .card {
+      background: #222 !important;
+      color: white !important;
+    }
+  </style>
 </head>
+
 <body>
-  <h1>🔗 My Link Saver</h1>
-  <input type="text" id="username" placeholder="Enter your name">
-  <button onclick="loadUser()">Open My Page</button>
+
+<div class="card">
+  <h1> My Link Saver</h1>
+  <button onclick="toggleDark()"> Dark Mode</button>
+  <br><br>
+
+  <input type="text" id="username" placeholder="Enter username">
+  <button onclick="loadUser()">Open My Links</button>
 
   <div id="app" style="display:none;">
-    <h2 id="userTitle"></h2>
-    <input type="text" id="linkInput" placeholder="Paste your link">
+    <h2 id="title"></h2>
+
+    <input type="text" id="linkInput" placeholder="Paste your link here">
     <button onclick="saveLink()">Save Link</button>
+
+    <br>
+    <button onclick="exportLinks()">⬇ Export Links</button>
+    <input type="file" onchange="importLinks(event)">
+
     <ul id="linkList"></ul>
   </div>
+</div>
+
+<script>
+let currentUser = "";
+
+function toggleDark() {
+  document.body.classList.toggle("dark");
+}
+
+function getStorageKey() {
+  return "links_" + currentUser;
+}
+
+function loadUser() {
+  const usernameInput = document.getElementById("username").value.trim();
+  if (!usernameInput) return alert("Enter username");
+
+  const savedPass = localStorage.getItem("pass_" + usernameInput);
+
+  if (!savedPass) {
+    const newPass = prompt("Create a password");
+    if (!newPass) return alert("Password required!");
+    localStorage.setItem("pass_" + usernameInput, newPass);
+  } else {
+    const enterPass = prompt("Enter your password");
+    if (enterPass !== savedPass) return alert("Wrong password!");
+  }
+
+  currentUser = usernameInput;
+  document.getElementById("title").innerText = currentUser + "'s Links";
+  document.getElementById("app").style.display = "block";
+  showLinks();
+}
+
+function showLinks() {
+  const list = document.getElementById("linkList");
+  list.innerHTML = "";
+
+  const links = JSON.parse(localStorage.getItem(getStorageKey())) || [];
+
+  links.forEach((link, index) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<a href="${link}" target="_blank">${link}</a>
+                    <button onclick="deleteLink(${index})">❌</button>`;
+    list.appendChild(li);
+  });
+}
+
+function saveLink() {
+  const input = document.getElementById("linkInput");
+  const url = input.value.trim();
+  if (!url) return alert("Enter a link");
+
+  const links = JSON.parse(localStorage.getItem(getStorageKey())) || [];
+  links.push(url);
+  localStorage.setItem(getStorageKey(), JSON.stringify(links));
+
+  input.value = "";
+  showLinks();
+}
+
+function deleteLink(index) {
+  const links = JSON.parse(localStorage.getItem(getStorageKey())) || [];
+  links.splice(index, 1);
+  localStorage.setItem(getStorageKey(), JSON.stringify(links));
+  showLinks();
+}
+
+function exportLinks() {
+  const links = localStorage.getItem(getStorageKey());
+  if (!links) return alert("No links to export!");
+
+  const blob = new Blob([links], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = currentUser + "_links.json";
+  a.click();
+}
+
+function importLinks(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    localStorage.setItem(getStorageKey(), e.target.result);
+    showLinks();
+  };
+  reader.readAsText(file);
+}
+</script>
+
 </body>
 </html>
