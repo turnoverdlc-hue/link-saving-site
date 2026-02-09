@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>My Link Saver</title>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <h1>🔗 My Link Saver</h1>
+  <input type="text" id="username" placeholder="Enter your name">
+  <button onclick="loadUser()">Open My Page</button>
+
+  <div id="app" style="display:none;">
+    <h2 id="userTitle"></h2>
+    <input type="text" id="linkInput" placeholder="Paste your link">
+    <button onclick="saveLink()">Save Link</button>
+    <ul id="linkList"></ul>
+  </div>
+</body>
+</html>
