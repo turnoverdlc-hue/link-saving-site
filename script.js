@@ -1,5 +1,5 @@
-const API_URL = "https://YOUR_PROJECT.supabase.co/rest/v1/links";
-const API_KEY = "YOUR_PUBLIC_ANON_KEY";
+const API_URL = "https://ddmbdufsvmzufzyjczfr.supabase.co";
+const API_KEY = "sb_secret_Qt6AT4NLcInitFG54Xe2fA_JwW9YlTp";
 
 let currentUser = "";
 
